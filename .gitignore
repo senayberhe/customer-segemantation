@@ -5,6 +5,3 @@ __pycache__/
 .ipynb_checkpoints/
 .DS_Store
 .env
-
-# Side-project data not covered by the main pipeline
-audiobooks/data/

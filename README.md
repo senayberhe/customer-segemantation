@@ -14,7 +14,7 @@
 4. **Price sensitivity differs by segment, with wide error bars.** Well-off shoppers are the least price-sensitive and fewer-opportunities shoppers the most; only that gap is clear-cut once uncertainty (a customer-level bootstrap) is counted.
 5. **k=4 is a practical choice, not one the data forces.** Silhouette scores are ~0.34 for every k and segment stability is moderate (adjusted Rand index 0.64), so segment membership is best treated as a soft label.
 
-Details, charts and caveats for each are below. Everything reproduces with `uv sync && uv run python main.py`.
+Details, charts and caveats for each are below. Everything reproduces with `make install run` (or `uv sync && uv run python main.py`).
 
 ---
 
@@ -33,7 +33,7 @@ The project combines two pipelines built from raw retail data:
 
 ## Data
 
-The datasets in `data/` (customer demographics and purchase transactions for five anonymised brands) and `audiobooks/data/` come from [365 Data Science](https://365datascience.com/) course material. The data is the starting point; the package, held-out evaluation, cluster validation, segment analysis, purchase-history features, tests and CI are built on top of it.
+The datasets in `data/` (customer demographics and purchase transactions for five anonymised brands) come from [365 Data Science](https://365datascience.com/) course material. The data is the starting point; the package, held-out evaluation, cluster validation, segment analysis, purchase-history features, tests and CI are built on top of it.
 
 ---
 
@@ -243,8 +243,7 @@ customer_segmentation/
 │
 ├── data/                          # Raw input datasets
 │   ├── segmentation+data.csv      # 2,000 customers × 8 demographic features
-│   ├── purchase_data.csv          # 58,693 purchase transactions
-│   └── brand_choice.csv           # Brand preference records
+│   └── purchase_data.csv          # 58,693 purchase transactions
 │
 ├── models/                        # Serialised, reusable model artefacts
 │   ├── scaler_model.pkl
@@ -254,10 +253,10 @@ customer_segmentation/
 │   ├── brand_choice_model.pkl
 │   └── purchase_quantity_model.pkl
 │
-├── notebooks/                     # Step-by-step analytical notebooks
-│   ├── customer_analytics.ipynb
-│   ├── customer_analytics_predictive_analysis.ipynb
-│   └── purchase_analysis_descrip.ipynb
+├── notebooks/                     # Exploratory analysis, run in order
+│   ├── 01_segmentation.ipynb      # Clustering + PCA; saves the segmentation models
+│   ├── 02_purchase_descriptive.ipynb  # Segment-level shopping behaviour
+│   └── 03_purchase_modelling.ipynb    # Price/promotion models and elasticities
 │
 ├── src/customer_segmentation/     # Reusable Python package
 │   ├── data_loader.py             # Clean data ingestion with defaults
@@ -279,7 +278,7 @@ customer_segmentation/
 │   └── make_evaluation_figures.py # Regenerates the evaluation charts
 │
 ├── main.py                        # Runnable pipeline entry point
-├── audiobooks/                    # Separate Keras side project (optional `audiobooks` dependency group)
+├── Makefile                       # `make run`, `make test`, … (run `make` to list them)
 └── pyproject.toml                 # Dependency management (uv)
 ```
 
@@ -287,31 +286,20 @@ customer_segmentation/
 
 ## How to Run
 
-```bash
-# 1. Install (requires uv: pip install uv). This installs the package and its
-#    dependencies into .venv, and lets you `import customer_segmentation`.
-uv sync
+Requires [uv](https://docs.astral.sh/uv/) (`pip install uv`). Each `make` target is a
+one-line wrapper; the underlying `uv` command is shown alongside.
 
-# 2. Run both pipelines (segmentation, purchase behavior, segment analysis)
-uv run python main.py
+| Command | What it does | Without make |
+|---|---|---|
+| `make install` | Install the package and dependencies into `.venv` | `uv sync` |
+| `make run` | Run all three pipelines and save models to `models/` (~2 min) | `uv run python main.py` |
+| `make test` | Run the test suite | `uv run pytest` |
+| `make figures` | Regenerate the charts in `docs/images/` | `uv run python -m scripts.make_evaluation_figures` |
+| `make notebooks` | Open the analysis notebooks in JupyterLab | `uv run --group notebooks jupyter lab notebooks/` |
+| `make clean` | Delete caches and build leftovers | |
 
-# 3. Run the test suite
-uv run pytest
-
-# 4. Regenerate the charts in docs/images/
-uv run python -m scripts.make_evaluation_figures
-```
-
-Optional dependency groups keep the default install light:
-
-```bash
-uv sync --group notebooks    # JupyterLab + seaborn for the analysis notebooks
-uv sync --group audiobooks   # adds TensorFlow for the audiobooks/ side project
-```
-
-`audiobooks/` is a separate deep-learning experiment (a small Keras neural network
-predicting whether an audiobook customer converts). It is unrelated to the pipelines above and isn't
-needed to run or test them.
+The notebooks are numbered: run `01_segmentation` first, because it saves the models that
+`02` and `03` load.
 
 ---
 
