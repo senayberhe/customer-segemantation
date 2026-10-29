@@ -1,5 +1,7 @@
 # Customer Segmentation and Purchase Behavior
 
+[![Tests](https://github.com/senayberhe/customer-segmentation/actions/workflows/tests.yml/badge.svg)](https://github.com/senayberhe/customer-segmentation/actions/workflows/tests.yml)
+
 **By Senay Berhe** · [tsionberhe@gmail.com](mailto:tsionberhe@gmail.com)
 
 > Who are my customers, and how do they shop? Unsupervised segmentation (PCA + KMeans) joined to supervised purchase-behavior models, evaluated on held-out customers — with the weak spots reported, not hidden. A tested Python package, not just notebooks.
@@ -13,6 +15,8 @@
 3. **Price is a real but weak predictor.** Alone it barely beats chance for whether a trip ends in a purchase (ROC AUC 0.537) and explains ~4% of purchase quantity. The price curves also extrapolate: observed average prices only span $1.87–$2.10.
 4. **Price sensitivity differs by segment, with wide error bars.** Well-off shoppers are the least price-sensitive and fewer-opportunities shoppers the most; only that gap is clear-cut once uncertainty (a customer-level bootstrap) is counted.
 5. **k=4 is a practical choice, not one the data forces.** Silhouette scores are ~0.34 for every k and segment stability is moderate (adjusted Rand index 0.64), so segment membership is best treated as a soft label.
+
+![Held-out performance as features are added: purchase history lifts brand-choice accuracy from 0.385 to 0.729, and segment alone lifts it to 0.571](docs/images/feature_ladder.png)
 
 Details, charts and caveats for each are below. Everything reproduces with `make install run` (or `uv sync && uv run python main.py`).
 
@@ -49,12 +53,12 @@ The datasets in `data/` (customer demographics and purchase transactions for fiv
 
 **Segment sizes**
 
-| Segment | Customers | Share |
-|---|---|---|
-| 0 | 602 | 30.1% |
-| 1 | 610 | 30.5% |
-| 2 | 526 | 26.3% |
-| 3 | 262 | 13.1% |
+| Segment | Customers | Share | Avg. age | Avg. income |
+|---|---|---|---|---|
+| 0 · Standard | 602 | 30.1% | 37 | $138k |
+| 1 · Fewer-opportunities | 610 | 30.5% | 33 | $89k |
+| 2 · Career-focused | 526 | 26.3% | 28 | $120k |
+| 3 · Well-off | 262 | 13.1% | 56 | $158k |
 
 **Purchase behavior**
 
